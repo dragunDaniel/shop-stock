@@ -1,0 +1,20 @@
+@page "/estado/{Code:int}"
+
+<PageTitle>@message.Title - Stock y vencimientos</PageTitle>
+
+<h1>@message.Title</h1>
+<p>@message.Text</p>
+<a class="link" href="">Ir a la página de hoy</a>
+
+@code {
+    private (string Title, string Text) message;
+
+    [Parameter]
+    public int Code { get; set; }
+
+    protected override void OnInitialized() => message = Code switch
+    {
+        404 => ("No está", "Esta página, producto o lote no existe o ya se borró."),
+        _ => ("Algo salió mal", "No se guardó nada. Volvé a intentarlo en un momento."),
+    };
+}

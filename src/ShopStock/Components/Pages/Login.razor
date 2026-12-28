@@ -1,0 +1,58 @@
+@page "/entrar"
+@using Microsoft.AspNetCore.Http.HttpResults
+@inject SignInManager<IdentityUser> SignIn
+@inject NavigationManager Navigation
+
+<PageTitle>Entrar - Stock y vencimientos</PageTitle>
+
+<EditForm class="stack login" Model="Input" FormName="login" method="post" OnValidSubmit="SignInAsync">
+    <DataAnnotationsValidator />
+    <h1>Entrar</h1>
+
+    @if (failed)
+    {
+        <p class="notice" role="alert">
+            Contraseña incorrecta. Después de cinco intentos fallidos hay que esperar cinco minutos.
+        </p>
+    }
+
+    <label>
+        Contraseña del comercio
+        <InputText @bind-Value="Input.Password" type="password" autocomplete="current-password" autofocus required />
+    </label>
+    <button>Entrar</button>
+</EditForm>
+
+@code {
+    private bool failed;
+
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = null!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        var result = await SignIn.PasswordSignInAsync(
+            ShopAccount.UserName, Input.Password, isPersistent: true, lockoutOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            // Only to a page of this site, because anyone can write the address of a link.
+            Navigation.NavigateTo(RedirectHttpResult.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "");
+            return;
+        }
+
+        failed = true;
+        Input.Password = "";
+    }
+
+    private sealed class LoginInput
+    {
+        [Required]
+        public string Password { get; set; } = "";
+    }
+}

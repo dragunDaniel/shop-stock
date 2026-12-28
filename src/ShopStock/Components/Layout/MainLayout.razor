@@ -1,0 +1,20 @@
+@inherits LayoutComponentBase
+
+<header>
+    <AuthorizeView>
+        <Authorized>
+            <nav>
+                <NavLink href="" Match="NavLinkMatch.All">Hoy</NavLink>
+                <NavLink href="productos">Productos</NavLink>
+            </nav>
+            <SignOut />
+        </Authorized>
+        <NotAuthorized>
+            <span class="brand">Stock y vencimientos</span>
+        </NotAuthorized>
+    </AuthorizeView>
+</header>
+
+<main>
+    @Body
+</main>

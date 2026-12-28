@@ -1,0 +1,29 @@
+<span class="expiry">
+    <span class="@tone">@Display.Expiry(daysLeft)</span>
+    @if (Day is { } day)
+    {
+        <time datetime="@day.ToString("o")">@day.ToString("dd/MM/yy")</time>
+    }
+</span>
+
+@code {
+    private int? daysLeft;
+    private string? tone;
+
+    [Parameter, EditorRequired]
+    public DateOnly? Day { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        daysLeft = Day?.DayNumber - Today.DayNumber;
+        tone = daysLeft switch
+        {
+            < 0 => "sticker expired",
+            <= StockService.NoticeDays => "sticker",
+            _ => null,
+        };
+    }
+}

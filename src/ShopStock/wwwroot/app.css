@@ -1,0 +1,388 @@
+:root {
+    color-scheme: light dark;
+    --ground: light-dark(#eef0ec, #121512);
+    --surface: light-dark(#ffffff, #1c201c);
+    --ink: light-dark(#151a15, #eceee9);
+    --muted: light-dark(#58615a, #a4ada4);
+    --line: light-dark(#d5dad3, #343a34);
+    --field: light-dark(#7c867d, #7f897f);
+    --on-fill: light-dark(#ffffff, #121512);
+    --bar: light-dark(#151a15, #1c201c);
+    --on-bar: #eceee9;
+    /* The stickers that shops put on what is about to expire. They are the same in the dark. */
+    --soon: #ffd42a;
+    --on-soon: #1f1900;
+    --expired: #c4281c;
+    --on-expired: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 1rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+/* Header */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    padding: 0 max(1rem, (100% - 60rem) / 2);
+    background: var(--bar);
+    color: var(--on-bar);
+    border-bottom: 1px solid var(--line);
+}
+
+header :focus-visible {
+    outline-color: var(--soon);
+    outline-offset: -3px;
+}
+
+nav {
+    display: flex;
+    gap: 1.25rem;
+}
+
+nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    border-bottom: 4px solid transparent;
+    padding-top: 4px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+nav a.active {
+    border-color: var(--soon);
+}
+
+.brand {
+    font-weight: 600;
+}
+
+/* Text */
+
+main {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 4rem;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+p {
+    margin: 0 0 0.75rem;
+}
+
+.day::first-letter {
+    text-transform: uppercase;
+}
+
+.count {
+    margin-left: 0.25rem;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.help,
+.detail {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.rows + .help {
+    margin-top: 0.5rem;
+}
+
+/* A link on its own line, tall enough for a thumb. */
+.link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.back {
+    margin: -0.75rem 0 0.25rem;
+}
+
+/* Controls */
+
+label {
+    display: grid;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+
+input,
+button,
+.button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--field);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-weight: 400;
+}
+
+button,
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-fill);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.secondary {
+    background: none;
+    color: var(--ink);
+}
+
+.quiet {
+    padding: 0.5rem 0;
+    border-color: transparent;
+    background: none;
+    color: inherit;
+}
+
+.quiet:hover,
+nav a:hover {
+    text-decoration: underline;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    font-weight: 400;
+}
+
+.check input {
+    flex: none;
+    width: 1.375rem;
+    min-height: 0;
+    height: 1.375rem;
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+.stack {
+    display: grid;
+    gap: 1rem;
+    max-width: 24rem;
+}
+
+.stack > * {
+    margin: 0;
+}
+
+.stack > h2 {
+    margin-top: 1.5rem;
+}
+
+.stack > .help {
+    margin-top: -0.75rem;
+}
+
+.login {
+    margin: 10vh auto 0;
+}
+
+.title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.title h1 {
+    margin: 0;
+}
+
+.search {
+    display: flex;
+    align-items: end;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.search label {
+    flex: 1;
+    max-width: 24rem;
+}
+
+/* Lists. Each row has the name and the units, and under the name what makes it worth a look. */
+
+.rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.rows li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.625rem 1rem 0.75rem;
+}
+
+.rows li + li {
+    border-top: 1px solid var(--line);
+}
+
+.rows li > a {
+    padding: 0.25rem 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* The whole row opens the product. */
+.rows li > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.amount {
+    white-space: nowrap;
+}
+
+.rows .detail,
+.rows a ~ .expiry {
+    grid-column: 1 / -1;
+}
+
+.expiry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+    font-size: 0.875rem;
+}
+
+.sticker {
+    padding: 0.125rem 0.5rem;
+    border-radius: 2px;
+    background: var(--soon);
+    color: var(--on-soon);
+    font-weight: 700;
+}
+
+.sticker.expired {
+    background: var(--expired);
+    color: var(--on-expired);
+}
+
+/* As it is printed on the package, to compare them at a glance. */
+time {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.03em;
+}
+
+.units {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.units input {
+    width: 4.5rem;
+    text-align: right;
+}
+
+/* Messages */
+
+.empty,
+.notice,
+.validation-errors {
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.notice,
+.validation-errors {
+    border-left: 6px solid var(--expired);
+    list-style: none;
+}
+
+.empty > :last-child {
+    margin-bottom: 0;
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 22rem) {
+    .rows li:has(.units) {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 52rem) {
+    .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .columns h2 {
+        margin-top: 0.5rem;
+    }
+}

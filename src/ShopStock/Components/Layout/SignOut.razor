@@ -1,0 +1,14 @@
+@inject SignInManager<IdentityUser> SignIn
+@inject NavigationManager Navigation
+
+<form method="post" @formname="sign-out" @onsubmit="SignOutAsync">
+    <button class="quiet">Salir</button>
+</form>
+
+@code {
+    private async Task SignOutAsync()
+    {
+        await SignIn.SignOutAsync();
+        Navigation.NavigateTo("entrar");
+    }
+}

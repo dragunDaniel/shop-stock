@@ -1,0 +1,136 @@
+@page "/productos/{Id:guid}"
+@attribute [Authorize]
+@inject StockService Stock
+@inject NavigationManager Navigation
+
+<PageTitle>@(product?.Name ?? "Producto") - Stock y vencimientos</PageTitle>
+
+<a class="link back" href="productos">Volver a productos</a>
+
+@if (product is not null)
+{
+    <h1>@product.Name</h1>
+    <p>
+        @(product.Available == 0 ? "No quedan unidades para vender." : $"Para vender: {Display.Units(product.Available)}.")
+        El mínimo es @product.Minimum.ToString("N0").
+    </p>
+    <a class="link" href="productos/@Id/editar">Cambiar nombre o mínimo</a>
+
+    <h2 id="lotes">Lotes</h2>
+    @if (lots.Count == 0)
+    {
+        <p class="empty">No hay lotes cargados.</p>
+    }
+    else
+    {
+        <ul class="rows">
+            @foreach (var lot in lots)
+            {
+                <li>
+                    <ExpiryTag Day="lot.ExpiresOn" Today="Stock.Today" />
+                    <form class="units" method="post" action="productos/@Id/lotes/@lot.Id">
+                        <label>
+                            <span class="hidden">Unidades del lote: @Label(lot)</span>
+                            <input type="number" name="units" value="@lot.Units" min="0" max="@Lot.MaxUnits"
+                                inputmode="numeric" required />
+                        </label>
+                        <button class="secondary">Guardar</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <p class="help">Escribí cuántas unidades quedan. Con 0, el lote se borra.</p>
+    }
+}
+
+@* Always on the page, even if the product is missing, because a form that was sent has to find itself.
+   The address brings the browser back to the form, or a long list of lots would hide its messages. *@
+<EditForm id="agregar" class="stack" action="@($"productos/{Id}#agregar")" Model="Input" FormName="add-lot"
+    method="post" OnValidSubmit="AddLotAsync">
+    <DataAnnotationsValidator />
+    <h2>Agregar un lote</h2>
+
+    <ValidationSummary role="alert" />
+    @if (isDateTaken)
+    {
+        <p class="notice" role="alert">Ya hay un lote con esa fecha. Cambiá sus unidades en la lista de lotes.</p>
+    }
+
+    <label>
+        Unidades
+        <InputNumber @bind-Value="Input.Units" min="1" max="@Lot.MaxUnits" inputmode="numeric" required />
+    </label>
+    <label>
+        Fecha de vencimiento
+        <InputDate @bind-Value="Input.ExpiresOn" min="@LotInput.FirstDay" max="@LotInput.LastDay" />
+    </label>
+    <label class="check">
+        <InputCheckbox @bind-Value="Input.NeverExpires" />
+        No vence
+    </label>
+    <button>Agregar lote</button>
+</EditForm>
+
+@code {
+    private ProductSummary? product;
+    private List<Lot> lots = [];
+    private bool isDateTaken;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private LotInput Input { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        product = await Stock.FindProductAsync(Id);
+        if (product is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        lots = await Stock.FindLotsAsync(Id);
+    }
+
+    private async Task AddLotAsync()
+    {
+        if (await Stock.AddLotAsync(Id, Input.Units!.Value, Input.ExpiresOn))
+        {
+            // Loads the page again, so refreshing it does not send the form twice.
+            Navigation.NavigateTo($"productos/{Id}#lotes");
+            return;
+        }
+
+        isDateTaken = true;
+    }
+
+    private static string Label(Lot lot) =>
+        lot.ExpiresOn is { } day ? $"vence el {day:dd/MM/yy}" : "no vence";
+
+    private sealed class LotInput : IValidatableObject
+    {
+        public const string FirstDay = "2000-01-01";
+        public const string LastDay = "2099-12-31";
+
+        [Required(ErrorMessage = "Escribí cuántas unidades son.")]
+        [Range(1, Lot.MaxUnits, ErrorMessage = "Las unidades van de {1} a {2}.")]
+        public int? Units { get; set; }
+
+        [Range(typeof(DateOnly), FirstDay, LastDay, ErrorMessage = "Revisá el año de la fecha de vencimiento.")]
+        public DateOnly? ExpiresOn { get; set; }
+
+        public bool NeverExpires { get; set; }
+
+        // A date that someone forgot must not pass for a product that does not expire.
+        public IEnumerable<ValidationResult> Validate(ValidationContext context)
+        {
+            if (NeverExpires == ExpiresOn.HasValue)
+            {
+                yield return new("Poné la fecha de vencimiento o marcá que no vence, una de las dos.");
+            }
+        }
+    }
+}

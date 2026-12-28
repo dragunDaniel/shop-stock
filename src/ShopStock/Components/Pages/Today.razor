@@ -1,0 +1,76 @@
+@page "/"
+@attribute [Authorize]
+@inject StockService Stock
+
+<PageTitle>Hoy - Stock y vencimientos</PageTitle>
+
+<h1 class="day">@today.ToString("dddd d 'de' MMMM")</h1>
+
+@if (isNew)
+{
+    <div class="empty">
+        <p>Todavía no hay productos. Agregá el primero y después sus lotes, con la fecha en que vence cada uno.</p>
+        <p><a class="button" href="productos/nuevo">Agregar producto</a></p>
+    </div>
+}
+else
+{
+    <div class="columns">
+        <section>
+            <h2>Vencido y por vencer <span class="count">@expiring.Count</span></h2>
+            @if (expiring.Count == 0)
+            {
+                <p class="empty">Nada vence en los próximos @StockService.NoticeDays días.</p>
+            }
+            else
+            {
+                <ul class="rows">
+                    @foreach (var lot in expiring)
+                    {
+                        <li>
+                            <a href="productos/@lot.ProductId">@lot.Product.Name</a>
+                            <span class="amount">@Display.Units(lot.Units)</span>
+                            <ExpiryTag Day="lot.ExpiresOn" Today="today" />
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section>
+            <h2>Para reponer <span class="count">@toRestock.Count</span></h2>
+            @if (toRestock.Count == 0)
+            {
+                <p class="empty">Ningún producto está por debajo de su mínimo.</p>
+            }
+            else
+            {
+                <ul class="rows">
+                    @foreach (var product in toRestock)
+                    {
+                        <li>
+                            <a href="productos/@product.Id">@product.Name</a>
+                            <span class="amount">@Display.Units(product.Available)</span>
+                            <span class="detail">El mínimo es @product.Minimum.ToString("N0")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private DateOnly today;
+    private List<Lot> expiring = [];
+    private List<ProductSummary> toRestock = [];
+    private bool isNew;
+
+    protected override async Task OnInitializedAsync()
+    {
+        today = Stock.Today;
+        expiring = await Stock.FindExpiringAsync();
+        toRestock = await Stock.FindToRestockAsync();
+        isNew = expiring.Count == 0 && toRestock.Count == 0 && !await Stock.HasProductsAsync();
+    }
+}

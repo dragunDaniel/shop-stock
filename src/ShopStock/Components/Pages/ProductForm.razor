@@ -1,0 +1,92 @@
+@page "/productos/nuevo"
+@page "/productos/{Id:guid}/editar"
+@attribute [Authorize]
+@inject StockService Stock
+@inject NavigationManager Navigation
+
+<PageTitle>@title - Stock y vencimientos</PageTitle>
+
+<a class="link back" href="@(Id is null ? "productos" : $"productos/{Id}")">Volver</a>
+
+<EditForm class="stack" Model="Input" FormName="product" method="post" OnValidSubmit="SaveAsync">
+    <DataAnnotationsValidator />
+    <h1>@title</h1>
+
+    <ValidationSummary role="alert" />
+    @if (isNameTaken)
+    {
+        <p class="notice" role="alert">Ya hay otro producto con ese nombre.</p>
+    }
+
+    <label>
+        Nombre
+        <InputText @bind-Value="Input.Name" maxlength="@Product.MaxNameLength" autocomplete="off" autofocus required />
+    </label>
+    <label>
+        Mínimo de unidades
+        <InputNumber @bind-Value="Input.Minimum" min="0" max="@Lot.MaxUnits" inputmode="numeric"
+            aria-describedby="minimum-help" required />
+    </label>
+    <p class="help" id="minimum-help">Cuando queden menos, el producto aparece para reponer. Con 0 no aparece nunca.</p>
+    <button>@(Id is null ? "Agregar producto" : "Guardar cambios")</button>
+</EditForm>
+
+@code {
+    private string title = "Producto nuevo";
+    private bool isNameTaken;
+
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private ProductInput Input { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var isPosted = Input is not null;
+        // Before any wait, because the form is drawn while the product loads.
+        Input ??= new();
+        if (Id is not { } id)
+        {
+            return;
+        }
+
+        title = "Cambiar producto";
+        var product = await Stock.FindProductAsync(id);
+        if (product is null)
+        {
+            Navigation.NotFound();
+        }
+        else if (!isPosted)
+        {
+            (Input.Name, Input.Minimum) = (product.Name, product.Minimum);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var (name, minimum) = (Input.Name.Trim(), Input.Minimum!.Value);
+        var saved = Id is not { } id ? await Stock.AddProductAsync(name, minimum)
+            : await Stock.UpdateProductAsync(id, name, minimum) ? id
+            : null;
+
+        if (saved is null)
+        {
+            isNameTaken = true;
+            return;
+        }
+
+        Navigation.NavigateTo($"productos/{saved}");
+    }
+
+    private sealed class ProductInput
+    {
+        [Required(ErrorMessage = "Escribí el nombre del producto.")]
+        [StringLength(Product.MaxNameLength, ErrorMessage = "El nombre puede tener hasta {1} caracteres.")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Escribí el mínimo.")]
+        [Range(0, Lot.MaxUnits, ErrorMessage = "El mínimo va de {1} a {2}.")]
+        public int? Minimum { get; set; }
+    }
+}

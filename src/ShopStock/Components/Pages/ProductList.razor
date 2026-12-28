@@ -1,0 +1,59 @@
+@page "/productos"
+@attribute [Authorize]
+@inject StockService Stock
+
+<PageTitle>Productos - Stock y vencimientos</PageTitle>
+
+<div class="title">
+    <h1>Productos</h1>
+    <a class="button" href="productos/nuevo">Agregar producto</a>
+</div>
+
+<form class="search" method="get" role="search">
+    <label>
+        Buscar por nombre
+        <input type="search" name="nombre" value="@Name" maxlength="@Product.MaxNameLength" />
+    </label>
+    <button class="secondary">Buscar</button>
+</form>
+
+@if (products.Count > 0)
+{
+    <ul class="rows">
+        @foreach (var product in products)
+        {
+            <li>
+                <a href="productos/@product.Id">@product.Name</a>
+                <span class="amount">@Display.Units(product.Available)</span>
+                @if (product.NextExpiry is not null)
+                {
+                    <ExpiryTag Day="product.NextExpiry" Today="Stock.Today" />
+                }
+                @if (product.NeedsRestock)
+                {
+                    <span class="detail">Reponer: el mínimo es @product.Minimum.ToString("N0")</span>
+                }
+            </li>
+        }
+    </ul>
+}
+else if (string.IsNullOrWhiteSpace(Name))
+{
+    <p class="empty">Todavía no hay productos.</p>
+}
+else
+{
+    <div class="empty">
+        <p>Ningún producto tiene «@Name» en el nombre.</p>
+        <a class="link" href="productos">Ver todos</a>
+    </div>
+}
+
+@code {
+    private List<ProductSummary> products = [];
+
+    [SupplyParameterFromQuery(Name = "nombre")]
+    private string? Name { get; set; }
+
+    protected override async Task OnInitializedAsync() => products = await Stock.FindProductsAsync(Name);
+}
