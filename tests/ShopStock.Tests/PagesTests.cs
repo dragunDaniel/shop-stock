@@ -89,6 +89,8 @@ public class PagesTests(ShopFixture shop) : IClassFixture<ShopFixture>
     [InlineData("Producto inválido", "dos", "")]
     public async Task Invalid_product_is_not_saved(string name, string minimum, string message)
     {
+        var before = await shop.CallAsync(s => s.FindProductsAsync());
+
         var response = await ShopFixture.SubmitAsync(await shop.SignedInAsync(), "/productos/nuevo", "product",
             ("Input.Name", name), ("Input.Minimum", minimum));
 
@@ -96,7 +98,7 @@ public class PagesTests(ShopFixture shop) : IClassFixture<ShopFixture>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("validation-message", html);
         Assert.Contains(message, html);
-        Assert.Empty(await shop.CallAsync(s => s.FindProductsAsync("inválido")));
+        Assert.Equal(before.Count, (await shop.CallAsync(s => s.FindProductsAsync())).Count);
     }
 
     [Fact]
