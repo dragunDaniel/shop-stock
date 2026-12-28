@@ -73,6 +73,25 @@ public class SignInTests(ShopFixture shop) : IClassFixture<ShopFixture>
     }
 }
 
+/// <summary>Apart from the others, because it changes the only password.</summary>
+public class PasswordChangeTests(ShopFixture shop) : IClassFixture<ShopFixture>
+{
+    [Fact]
+    public async Task Changing_the_password_signs_out_every_phone()
+    {
+        var phone = await shop.SignedInAsync();
+        await shop.ChangePasswordAsync("Another-password-2");
+
+        // The site checks it again half an hour after the phone signed in.
+        shop.Clock.Advance(TimeSpan.FromMinutes(31));
+
+        var today = await phone.GetAsync("/", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Found, today.StatusCode);
+        var oldPassword = await ShopFixture.SignInAsync(shop.NewBrowser(), ShopFixture.Password);
+        Assert.Equal(HttpStatusCode.OK, oldPassword.StatusCode);
+    }
+}
+
 /// <summary>Apart from the others, because it locks the only account.</summary>
 public class LockoutTests(ShopFixture shop) : IClassFixture<ShopFixture>
 {

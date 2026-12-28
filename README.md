@@ -34,7 +34,7 @@ You need the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Docker. Co
 
 2. Open <http://localhost:5400>. The password is random. It is `SHOP_PASSWORD`, in `shop-stock/.env`.
 
-To use another password, change it in that file and start the site again. It needs an uppercase letter, a lowercase letter, a number and a symbol.
+To use another password, change it in that file and start the site again. It needs an uppercase letter, a lowercase letter, a number and a symbol. Phones that signed in with the old one have to sign in again within half an hour.
 
 If Windows blocks the script, run it with `powershell -ExecutionPolicy Bypass -File`, followed by its path.
 

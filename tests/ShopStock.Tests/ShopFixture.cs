@@ -13,6 +13,8 @@ public sealed class ShopFixture(SqlServerFixture sqlServer) : IAsyncLifetime
 
     private WebApplicationFactory<StockService> _shop = null!;
 
+    public FrozenClock Clock { get; } = new(DateTimeOffset.UtcNow);
+
     public ValueTask InitializeAsync()
     {
         _shop = new WebApplicationFactory<StockService>().WithWebHostBuilder(host =>
@@ -21,8 +23,7 @@ public sealed class ShopFixture(SqlServerFixture sqlServer) : IAsyncLifetime
             host.UseSetting("ShopPassword", Password);
             host.UseSetting("Logging:LogLevel:Default", "None");
             host.UseEnvironment("Production");
-            host.ConfigureTestServices(services =>
-                services.AddSingleton<TimeProvider>(new FrozenClock(DateTimeOffset.UtcNow)));
+            host.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
         });
         return ValueTask.CompletedTask;
     }
@@ -31,6 +32,13 @@ public sealed class ShopFixture(SqlServerFixture sqlServer) : IAsyncLifetime
     {
         await using var scope = _shop.Services.CreateAsyncScope();
         return await call(scope.ServiceProvider.GetRequiredService<StockService>());
+    }
+
+    /// <summary>What the site does when it starts with another password.</summary>
+    public async Task ChangePasswordAsync(string password)
+    {
+        await using var scope = _shop.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ShopAccount>().EnsureAsync(password);
     }
 
     /// <summary>A browser with its own cookies. It does not follow redirects, so the tests can see them.</summary>
